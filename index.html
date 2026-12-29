@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cochlea Track</title>
+<style>
+:root{--bg:#05090d;--card:#0b1620;--line:#1d3a48;--ink:#eef6f9;--dim:#9db3bd;--cy:#49e3ff;--or:#ffb547;--rd:#ff5468;--gr:#5dffa8;--pu:#b69cff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"SF Arabic","Segoe UI","Noto Sans Arabic",Tahoma,sans-serif;line-height:1.6}
+.wrap{max-width:1180px;margin:0 auto;padding:22px 18px 60px}
+header{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
+h1{margin:0;font-size:clamp(28px,4vw,42px);line-height:1.2}
+h1 small{display:block;font-size:15px;color:var(--cy);font-family:ui-monospace,Menlo,monospace;letter-spacing:.2em;font-weight:500;direction:ltr;text-align:right}
+.sub{color:var(--dim);margin:6px 0 0;font-size:17px}
+.tabs{display:flex;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px}
+.tabs button{all:unset;cursor:pointer;padding:10px 16px;border-radius:10px;font-size:16px;font-weight:600;color:var(--dim)}
+.tabs button[aria-pressed=true].pul{background:var(--or);color:#1a1000}
+.tabs button[aria-pressed=true].ph{background:var(--cy);color:#00161c}
+.tabs button[aria-pressed=true].et{background:#f2c94c;color:#1a1400}
+.tabs button:focus-visible,.btn:focus-visible,.pill:focus-visible,.snd:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.stage{margin-top:18px;background:radial-gradient(ellipse at 60% 45%,#0c1c26,#05090d 70%);border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.stage svg{display:block;width:100%;height:auto}
+.panel{display:grid;grid-template-columns:1fr auto;gap:18px;margin-top:16px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px 20px}
+.pills{display:flex;gap:8px;grid-column:1/-1}
+.pill{all:unset;cursor:pointer;flex:1;position:relative;padding:8px 12px;border-radius:10px;background:#0f202b;color:var(--dim);font-size:14px;overflow:hidden}
+.pill b{font-size:18px;margin-left:6px}
+.pill.on{color:var(--ink);background:#13303d}
+.pill.done{color:var(--ink)}
+.pill i{position:absolute;inset:auto 0 0 auto;height:3px;width:0;background:var(--acc,var(--cy))}
+.pill.done i{width:100%}
+.card{display:flex;gap:18px;align-items:flex-start}
+.num{flex:none;width:70px;height:70px;border-radius:50%;display:grid;place-items:center;font-size:38px;font-weight:800;background:var(--acc,var(--cy));color:#03131a}
+.say{margin:0;font-size:clamp(21px,2.4vw,28px);font-weight:700;line-height:1.45}
+.mean{margin:6px 0 0;font-size:18px;color:var(--dim)}
+.mean b{color:var(--acc,var(--cy))}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.chip{direction:ltr;font-family:ui-monospace,Menlo,monospace;font-size:13px;padding:3px 10px;border-radius:99px;border:1px solid var(--line);color:var(--dim)}
+.ctrl{display:flex;flex-direction:column;gap:8px;justify-content:center}
+.btn{all:unset;cursor:pointer;text-align:center;padding:10px 18px;border-radius:12px;background:#13303d;font-weight:600;font-size:15px;white-space:nowrap}
+.btn.main{background:var(--acc,var(--cy));color:#03131a}
+h2{font-size:24px;margin:34px 0 12px}
+.cmp{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.cmp div{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px;border-top:4px solid var(--c)}
+.cmp h3{margin:0 0 6px;font-size:20px;color:var(--c)}
+.cmp p{margin:0;color:var(--dim);font-size:17px}
+.cmp p b{color:var(--ink)}
+.snds{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;scrollbar-width:thin}
+.snd{all:unset;cursor:pointer;flex:1 1 0;min-width:96px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:9px 10px;display:flex;flex-direction:column;gap:2px;text-align:center}
+.snd[aria-pressed=true]{border-color:var(--c);box-shadow:0 0 0 1px var(--c) inset}
+.snd .t{display:flex;flex-direction:column;align-items:center;gap:2px}
+.snd strong{font-size:16px;color:var(--c);white-space:nowrap}
+.snd em{font-style:normal;font-size:11px;color:var(--dim);border:1px solid var(--line);border-radius:99px;padding:1px 8px}
+.snd span{display:none}
+.sndInfo{margin:10px 0 0;padding:10px 14px;border-radius:12px;background:var(--card);border:1px solid var(--line);color:var(--dim);font-size:16px}
+.sndInfo b{color:var(--acc,var(--cy))}
+.snd svg{width:100%;height:24px}
+.note{color:#6f8792;font-size:13px;margin-top:26px}
+
+.show{background:var(--bg)}
+.show:fullscreen{padding:18px;overflow:auto}
+.show:fullscreen .stage{margin-top:0}
+.tools{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-start;margin-top:10px}
+.tools .btn{padding:7px 14px;font-size:14px}
+.learn{display:grid;grid-template-columns:1.1fr 1fr;gap:14px;margin-top:16px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px 18px}
+.box h3{margin:0 0 4px;font-size:19px}
+.box h3 small{font-size:13px;color:var(--dim);font-weight:400;margin-right:6px}
+.ag svg{width:100%;height:auto;display:block}
+.agLine{direction:ltr;text-align:left;font-family:ui-monospace,Menlo,monospace;font-size:15px;color:var(--acc,var(--cy));margin:6px 0 0}
+.agNote{margin:4px 0 0;color:var(--dim);font-size:15px}
+.do ol{margin:6px 0 0;padding:0 20px 0 0}
+.do li{margin:6px 0;font-size:17px}
+.do li::marker{color:var(--acc,var(--cy));font-weight:800}
+.flag{margin-top:12px;padding:10px 12px;border-radius:12px;background:#2a0d12;border:1px solid #5c1f2a;color:#ffc2cb;font-size:15px}
+.flag b{color:#fff}
+.myth{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.myth div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.myth .no{color:#ff8a95;font-size:16px;margin:0;text-decoration:line-through;text-decoration-color:#ff546880}
+.myth .yes{margin:6px 0 0;font-size:17px}
+.myth .yes::before{content:"✔ ";color:var(--gr)}
+.gl{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.gl div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.gl dt{direction:ltr;text-align:right;font-family:ui-monospace,Menlo,monospace;color:var(--cy);font-size:15px}
+.gl dd{margin:4px 0 0;color:var(--dim);font-size:15.5px}
+@media (max-width:760px){.learn,.myth,.gl{grid-template-columns:1fr}}
+@media (max-width:760px){.panel{grid-template-columns:minmax(0,1fr);padding:14px}.pill{min-width:0;text-align:center}.ctrl{flex-wrap:wrap}.ctrl .btn{box-sizing:border-box;padding:10px 12px}#play{flex-basis:100%}.tabs{width:100%;box-sizing:border-box}.tabs button{flex:1;text-align:center;padding:10px 8px;font-size:15px;box-sizing:border-box}.learn>*{min-width:0}.ctrl{flex-direction:row}.ctrl .btn{flex:1}.cmp{grid-template-columns:1fr}.num{width:54px;height:54px;font-size:28px}.pill span{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+ <div><h1><small>COCHLEA//TRACK</small>الطنين: كيف يوصل للمخ؟</h1>
+ <p class="sub">اختار النوع، وتابع الأرقام ١ ← ٤ عشان تشوف الصوت وين يمشي.</p></div>
+ <div class="tabs" role="group" aria-label="نوع الطنين">
+  <button class="ph" id="tPh" aria-pressed="true">الطنين الحسي العصبي</button>
+  <button class="et" id="tEt" aria-pressed="false">قناة استاكيوس</button>
+  <button class="pul" id="tPul" aria-pressed="false">الطنين النابض</button>
+ </div>
+</header>
+
+<div class="show" id="show">
+<div class="stage"><svg id="sv" viewBox="0 0 1200 600" role="img" aria-label="رسم متحرك: مصدر الصوت، القوقعة، الشعيرات، العصب، المخ"></svg></div>
+
+<div class="panel" id="panel">
+ <div class="pills" id="pills"></div>
+ <div class="card" aria-live="polite">
+  <div class="num" id="num">١</div>
+  <div><p class="say" id="say"></p><p class="mean" id="mean"></p><div class="chips" id="chips"></div></div>
+ </div>
+ <div class="ctrl">
+  <button class="btn main" id="next">التالي ←</button>
+  <button class="btn" id="prev">→ السابق</button>
+  <button class="btn" id="play">إيقاف التشغيل التلقائي</button>
+ </div>
+</div>
+<div class="tools"><button class="btn" id="fs">⛶ وضع العرض</button><button class="btn" id="spd">السرعة: عادي</button><span style="color:#6f8792;font-size:13px;align-self:center">تقدر تستخدم الأسهم ← → في الكيبورد</span></div>
+<div class="learn">
+ <div class="box ag"><h3>الأوديوقرام المتوقع <small>مثال توضيحي</small></h3><svg id="agSv" viewBox="0 0 420 250" role="img" aria-label="Audiogram example"></svg><p class="agLine" id="agLine"></p><p class="agNote" id="agNote"></p></div>
+ <div class="box do"><h3>وش نسوي في العيادة؟</h3><ol id="doList"></ol><div class="flag"><b>نقص سمع مفاجئ؟</b> لو صار في آخر 30 يوم، لازم ينشاف خلال 24 ساعة.<br><b>حوّل لو:</b> الطنين نابض، أو في أذن وحدة، أو معه دوخة أو أعراض عصبية، أو المريض متضايق مرة.</div></div>
+</div>
+</div>
+
+<h2>الفرق بينهم باختصار</h2>
+<div class="cmp">
+ <div style="--c:var(--cy)"><h3>الطنين الحسي العصبي (الأشهر)</h3><p><b>الأذن ساكتة</b> وما فيه صوت، والمخ هو اللي يصنع الصوت بسبب نقص السمع.</p></div>
+ <div style="--c:#f2c94c"><h3>قناة استاكيوس (الأذن الوسطى)</h3><p>القوقعة <b>سليمة</b>، بس الضغط أو السوائل تضعّف الصوت من برا، فيصير الطنين والانسداد أوضح.</p></div>
+ <div style="--c:var(--or)"><h3>الطنين النابض</h3><p><b>صوت حقيقي</b> من الجسم (دم أو عضلة). الأذن سليمة وتسمعه صح، وأحياناً الدكتور يسمعه بالسماعة.</p></div>
+</div>
+
+<h2>معلومات غلط منتشرة</h2>
+<div class="myth">
+ <div><p class="no">الطنين مرض بحد ذاته</p><p class="yes">الطنين <b>عَرَض</b> مو مرض. غالباً يدل على شي ثاني مثل نقص السمع.</p></div>
+ <div><p class="no">الطنين يعني الأذن تسمع صوت</p><p class="yes">في أغلب الحالات <b>الأذن ساكتة</b>، والمخ هو اللي يصنع الصوت.</p></div>
+ <div><p class="no">الطنين ما له حل</p><p class="yes">ما فيه علاج يوقفه نهائياً، بس فيه أشياء تخفف الانزعاج منه: <b>Counseling</b>، والسماعات لو فيه نقص سمع، والعلاج المعرفي السلوكي <b>CBT</b>.</p></div>
+ <div><p class="no">النابض مثل أي طنين عادي</p><p class="yes">النابض <b>لازم ينفحص</b>، لأن أحياناً وراه سبب في الأوعية الدموية.</p></div>
+</div>
+
+
+
+<h2>اسمع الأنواع <span style="font-size:15px;color:var(--dim);font-weight:400">اضغط البطاقة تسمع مثال، وتشوفه فوق</span></h2>
+<div class="snds" id="snds"></div>
+<p class="sndInfo" id="sndInfo"></p>
+<h2>المصطلحات ببساطة</h2>
+<dl class="gl" id="gloss"></dl>
+<p class="note">للتوعية والتعليم فقط. الرسم مبسّط ومو بالمقاس الحقيقي.</p>
+</div>
+
+<script>
+const $=id=>document.getElementById(id),NS='http://www.w3.org/2000/svg';
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const AR=n=>'٠١٢٣٤٥٦٧٨٩'[n];
+const S={mode:'ph',kind:'ring',step:0,auto:!reduce,stepT:0,bpm:72,gain:1};
+const STEP_MS=6500;
+
+const KINDS={
+ ring:{n:'رنين · صفير',w:'يييييي',c:'#49e3ff',sound:'رنين',d:'صوت حاد وثابت. أشهر نوع، وغالباً معه نقص سمع من الإزعاج أو العمر.',r:[.14,.3],tag:'حسي عصبي'},
+ hiss:{n:'وشيش',w:'شششششش',c:'#7cc7ff',sound:'وشيش',d:'مثل صوت البخار أو تلفزيون بدون قناة.',r:[.1,.34],tag:'حسي عصبي'},
+ buzz:{n:'زنّة',w:'زززززز',c:'#b69cff',sound:'زنّة',d:'مثل صوت الكهرباء أو النحل.',r:[.4,.55],tag:'حسي عصبي'},
+ roar:{n:'هدير · هوا',w:'ووووووو',c:'#5dffa8',sound:'هدير',d:'صوت ثقيل مثل الهوا، ومن أسبابه Ménière\'s لو معه دوخة.',r:[.74,.92],tag:'حسي عصبي'},
+ pulse:{n:'نابض',w:'ووش… ووش',c:'#ffb547',d:'ووش ووش مع دقات القلب. صوت حقيقي من الدم.',tag:'صوت حقيقي'},
+ etd:{n:'انسداد · ضغط',w:'ووو… مسدودة',c:'#f2c94c',d:'طنين ثقيل مع انسداد وطقطقة عند البلع، مع الزكام أو الحساسية.',tag:'أذن وسطى'},
+ pat:{n:'أسمع نفَسي',w:'صوتي ونفَسي!',c:'#9be7c4',d:'القناة مفتوحة دايم: يسمع صوته ونفَسه عالي، ويخف لما يتسدح.',tag:'أذن وسطى'},
+ click:{n:'طقطقة',w:'طق.. طق طق',c:'#ff8fa3',d:'طق طق غير منتظم، من عضلة صغيرة في الأذن الوسطى.',tag:'صوت حقيقي'}};
+
+const AG={
+ pulse:{r:[10,10,5,10,10,15],l:[10,5,10,10,15,15],line:'Bil hearing WNL',n:'غالباً السمع طبيعي، لأن المشكلة مو في القوقعة.'},
+ click:{r:[10,10,10,5,10,10],l:[5,10,10,10,10,15],line:'Bil hearing WNL',n:'السمع غالباً طبيعي. الطقطقة تبان أحياناً في التمبانوقرام كحركة.'},
+ ring:{r:[10,10,15,25,55,35],l:[10,15,15,30,60,40],line:'Bil WNL to moderate SNHL, notch at 4 kHz',n:'نزلة عند 4 kHz، وهذي علامة التعرض للإزعاج.'},
+ hiss:{r:[10,15,20,35,50,60],l:[15,15,25,35,55,65],line:'Bil WNL to moderate sloping SNHL',n:'نقص في الأصوات الحادة، يكثر مع العمر.'},
+ buzz:{r:[15,30,45,45,30,20],l:[15,25,40,45,30,15],line:'Bil mild to moderate cookie-bite SNHL',n:'نقص في الأصوات المتوسطة، والطرفين أحسن.'},
+ etd:{r:[35,35,30,30,30,35],bc:[5,5,10,10,5,10],l:[10,10,5,10,10,15],line:'Rt mild flat CHL',n:'فيه فجوة بين الهوا والعظم (air-bone gap). التمبانوقرام: Type C أو Type B.'},
+ pat:{r:[10,10,5,10,10,15],l:[10,5,10,10,15,15],line:'Bil hearing WNL',n:'السمع غالباً طبيعي. التمبانوقرام ممكن يتذبذب مع التنفس.'},
+ roar:{r:[50,45,35,25,20,20],l:[10,10,10,10,15,15],line:'Rt moderate to WNL rising SNHL',n:'نقص في الأصوات الثقيلة بأذن وحدة، ويتغيّر من وقت لوقت في Ménière\'s.'}};
+const DO={
+ pulse:['نسمع بالسماعة حول الأذن والرقبة (auscultation).','ضغط خفيف على وريد الرقبة: لو خف الصوت غالباً وريدي. <b>للمختص بس</b>، وما نسويه لو فيه شك في الشريان السباتي أو اتصال غير طبيعي بين شريان ووريد.','أوديوقرام وتمبانوقرام.','تحويل لـ ENT والأشعة مثل CTA أو MRV حسب الحالة.'],
+ click:['نشوف طبلة الأذن وقت الطقطقة.','تمبانوقرام ونراقب حركة الإبرة مع الطقة.','تحويل لـ ENT.'],
+ ring:['أوديوقرام كامل مع Tinnitus matching.','استبيان THI أو TFI عشان نعرف تأثيره.','Counseling: نشرح له وش يصير ونطمّنه.','لو فيه نقص سمع: نقيّمه للسماعات.','لو لسا متضايق: نحوّله للعلاج المعرفي السلوكي (CBT).'],
+ roar:['أوديوقرام، ونعيده لأن السمع يتذبذب.','نسأل عن الدوخة وضغط الأذن.','تحويل لـ ENT لتقييم Ménière\'s.','Counseling، والسماعات لو فيه نقص سمع.']};
+DO.etd=['أوتوسكوب: الطبلة منسحبة أو وراها سوائل.','تمبانوقرام: Type C للضغط السالب أو Type B للسوائل.','أوديوقرام هوا وعظم عشان نشوف الـ air-bone gap.','نعالج السبب مثل الزكام أو الحساسية، ونحوّل لـ ENT لو استمر أكثر من 3 شهور.'];
+DO.pat=['نسأل: يسمع صوته ونفَسه عالي؟ ويخف لما يتسدح؟','أوتوسكوب: الطبلة تتحرك مع التنفس.','تمبانوقرام مع التنفس: الخط يتذبذب.','تحويل لـ ENT.'];
+DO.hiss=DO.ring;DO.buzz=DO.ring;
+const GLOSS=[['Tinnitus','سماع صوت ما له مصدر برا الجسم. عَرَض مو مرض.'],['Pulsatile tinnitus','طنين ماشي مع نبض القلب. غالباً صوت حقيقي من الدم.'],['Sensorineural','مشكلة في القوقعة أو العصب، مو في الأذن الخارجية أو الوسطى.'],['Cochlea','القوقعة: عضو السمع الحلزوني في الأذن الداخلية.'],['Tonotopy','كل جزء في القوقعة له تردد: المدخل للحاد والقمة للثقيل.'],['IHC','الشعيرات الداخلية: ترسل الإشارة للعصب.'],['OHC','الشعيرات الخارجية: تكبّر الصوت، وهي أول شي يتأثر بالإزعاج.'],['Stereocilia','الشعيرات الصغيرة فوق الخلية. تنحني فتطلع إشارة.'],['Central gain','المخ يرفع الحساسية لما يقل اللي يوصله من الأذن.'],['Phantom sound','صوت يسمعه المخ وهو مو موجود فعلاً.'],['CBT','العلاج المعرفي السلوكي: ما يشيل الصوت، بس يغيّر ردة الفعل عليه.'],['Habituation','التعود: المخ يتعلم يتجاهل الطنين مع الوقت.'],['Eustachian tube','قناة توصل الأذن الوسطى بالحلق، وتعادل الضغط.'],['Conductive hearing loss','الصوت ما يوصل زين للقوقعة بسبب مشكلة في الأذن الخارجية أو الوسطى.'],['Autophony','المريض يسمع صوته عالي داخل أذنه.'],['Tinnitus matching','نطابق صوت الطنين بصوت من الجهاز عشان نعرف تردده وقوته.']];
+$('gloss').innerHTML=GLOSS.map(g=>`<div><dt>${g[0]}</dt><dd>${g[1]}</dd></div>`).join('');
+const FR=[250,500,1000,2000,4000,8000];
+function drawAG(){const k=S.kind,d=AG[k],X=i=>70+i*64,Y=v=>30+v*1.8;
+ let h='';[0,20,40,60,80,100].forEach(v=>{h+=`<line x1="60" x2="400" y1="${Y(v)}" y2="${Y(v)}" stroke="#1d3a48"/><text x="52" y="${Y(v)+5}" text-anchor="end" font-size="12" fill="#6f8792" font-family="monospace">${v}</text>`;});
+ FR.forEach((f,i)=>{h+=`<line x1="${X(i)}" x2="${X(i)}" y1="${Y(0)}" y2="${Y(100)}" stroke="#13303d"/><text x="${X(i)}" y="20" text-anchor="middle" font-size="12" fill="#6f8792" font-family="monospace">${f>=1000?f/1000+'k':f}</text>`;});
+ h+=`<rect x="60" y="${Y(-5)}" width="340" height="${Y(25)-Y(-5)}" fill="#5dffa8" opacity=".06"/><text x="396" y="${Y(22)}" text-anchor="start" font-size="11" fill="#5dffa8" opacity=".7">طبيعي</text>`;
+ const pl=(a,c)=>`<polyline points="${a.map((v,i)=>X(i)+','+Y(v)).join(' ')}" fill="none" stroke="${c}" stroke-width="2.5"/>`;
+ h+=pl(d.l,'#5aa9ff')+pl(d.r,'#ff5468');
+ d.r.forEach((v,i)=>h+=`<circle cx="${X(i)}" cy="${Y(v)}" r="7" fill="#0b1620" stroke="#ff5468" stroke-width="2.5"/>`);
+ if(d.bc)d.bc.forEach((v,i)=>h+=`<path d="M${X(i)+4} ${Y(v)-8} h-8 v16 h8" fill="none" stroke="#ff5468" stroke-width="2.5"/>`);
+ d.l.forEach((v,i)=>h+=`<path d="M${X(i)-6} ${Y(v)-6} l12 12 m0 -12 l-12 12" stroke="#5aa9ff" stroke-width="2.5"/>`);
+ h+=`<text x="60" y="246" font-size="12" fill="#6f8792" font-family="monospace" direction="ltr">dB HL · O Rt · X Lt · [ BC · Hz</text>`;
+ $('agSv').innerHTML=h;$('agLine').textContent=d.line;$('agNote').textContent=d.n;
+ $('doList').innerHTML=DO[k].map(x=>`<li>${x}</li>`).join('');}
+
+function steps(){
+ const k=S.kind,K=KINDS[k];
+ if(S.mode==='et'&&k==='pat')return[
+  ['الأنبوب مفتوح دايم','قناة استاكيوس تبقى مفتوحة بدل ما تتسكّر، وغالباً بعد نزول وزن كبير.','طبيعياً هي <b>مسكّرة</b>، وتنفتح بس لما تبلع أو تتثاوب.',['Patulous ET']],
+  ['صوت النفَس يدخل','صوت النفَس والكلام يطلع من الحلق ويوصل للطبلة على طول.','الطبلة <b>تتحرك مع التنفس</b>، وتقدر تشوفها بالأوتوسكوب.',['Autophony','Breathing sounds']],
+  ['القوقعة تسمعه','الصوت يوصل للقوقعة، والشعيرات تتحرك لأنه صوت حقيقي.','يعني فيه <b>صوت حقيقي</b>، مو من المخ.',['Hair cells']],
+  ['المريض يسمع نفسه','المريض يسمع صوته ونفَسه عالي داخل أذنه.','غالباً <b>يخف لما يتسدح</b> أو ينزّل راسه.',['Improves lying down']]];
+ if(S.mode==='et')return[
+  ['القناة مسدودة','قناة استاكيوس (اللي توصل الأذن بالحلق) تنسد مع الزكام أو الحساسية.','وظيفتها <b>تعادل الضغط</b>، مثل لما تبلع وأنت في الطيارة.',['Eustachian tube dysfunction']],
+  ['ضغط وسوائل','الهوا ما يتجدد، فيصير ضغط سالب وأحياناً سوائل ورا الطبلة.','الطبلة <b>تنسحب لداخل</b> وما تتحرك زين.',['Negative pressure','Effusion']],
+  ['الصوت يضعف','الصوت من برا يوصل أضعف للقوقعة، بس القوقعة نفسها سليمة.','يعني <b>نقص سمع توصيلي</b>، مثل لما تسد أذنك بإصبعك.',['Conductive hearing loss']],
+  ['المريض يحس طنين','الأصوات من برا قلّت، فيصير الطنين وأصوات الجسم أوضح، مع انسداد.','غالباً <b>يخف لما تنفتح القناة</b> ويرجع الضغط طبيعي.',['Aural fullness','Tinnitus']]];
+ if(S.mode==='pul'&&k==='click')return[
+  ['المصدر: عضلة','عضلة صغيرة في الأذن الوسطى ترتعش وتطلع طقّة.','يعني فيه <b>صوت حقيقي</b> من الجسم، بس مو من الدم.',['Middle-ear myoclonus']],
+  ['يوصل للقوقعة','الطقّة تهز العظيمات وتدخل سوائل القوقعة.','تمشي مثل أي صوت عادي يدخل الأذن.',['Ossicles','Cochlea']],
+  ['الشعيرات تتحرك','الشعيرات تنحني مع كل طقّة وتحسبها صوت.','لأنها <b>فعلاً صوت</b>، الشعيرات شغّالة صح.',['Hair cells','Stereocilia']],
+  ['المخ يسمع','العصب يوصل الإشارة للمخ، فيسمع طق طق.','ما تمشي مع النبض، <b>تجي وتروح</b> بشكل غير منتظم.',['Auditory nerve']]];
+ if(S.mode==='pul')return[
+  ['المصدر: الدم','الدم يمشي بقوة في وريد قريب من الأذن.','يعني فيه <b>صوت حقيقي</b>، مو من المخ.',['Venous sinus','Turbulent flow']],
+  ['يوصل للقوقعة','الاهتزاز يمشي في العظم ويدخل سوائل القوقعة.','الموجة توصل لمنطقة <b>الأصوات الثقيلة</b> في قمة القوقعة.',['Bone conduction','Apex']],
+  ['الشعيرات تتحرك','الشعيرات تنحني مع كل نبضة، وتحسبه صوت عادي.','لأنه <b>فعلاً صوت</b>، الشعيرات شغّالة صح.',['Hair cells','Stereocilia']],
+  ['المخ يسمع','العصب يوصل الإشارة للمخ، فيسمع نبض ماشي مع القلب.','لو المختص ضغط على وريد الرقبة <b>ممكن يخف</b> الصوت. لا تجربها بنفسك.',['Auditory nerve','Pulse-synchronous']]];
+ const s1=k==='roar'
+  ?['التلف','مشكلة في سوائل الأذن الداخلية تتعب منطقة الأصوات الثقيلة.','مثل Ménière\'s، وغالباً معها <b>دوخة وضغط</b> في الأذن.',['Endolymphatic hydrops','Low frequency']]
+  :['التلف',k==='buzz'?'الإزعاج أو العمر يتلف شعيرات الأصوات المتوسطة.':'الإزعاج القوي أو العمر يتلف شعيرات الأصوات الحادة.','الشعيرات الخارجية <b>OHC</b> هي أول شي يتأثر.',['Noise exposure','Presbycusis','OHC']];
+ return[s1,
+  ['المنطقة تسكت','هالجزء من القوقعة يسكت، وما يرسل إشارة للمخ.','يعني فيه <b>نقص سمع</b> في هالتردد، ويطلع في الأوديوقرام.',['Hearing loss','Audiogram']],
+  ['المخ يعلّي الصوت','المخ يحس إن فيه نقص، فيرفع الحساسية عنده.','مثل لما <b>ترفع صوت راديو</b> ما فيه محطة: يطلع لك وشيش.',['Central gain']],
+  ['المخ يسمع طنين','الأعصاب تطلق لحالها، والمخ يسمعها '+K.sound+'.','<b>الأذن ساكتة</b>، والصوت كله من المخ.',['Phantom sound','Spontaneous activity']]];
+}
+
+/* ---------- build stage ---------- */
+const sv=$('sv');
+const C={x:780,y:300},R0=150,R1=22,TURNS=2.5,TH0=.42;
+const SP=[];for(let i=0;i<=200;i++){const f=i/200,th=f*TURNS*2*Math.PI,r=R0*Math.pow(R1/R0,f),a=TH0-th;SP.push([C.x+r*Math.cos(a),C.y+r*Math.sin(a)]);}
+const ptsAt=(a,b)=>SP.slice(Math.round(a*200),Math.round(b*200)+1).map(p=>p.map(v=>v.toFixed(1)).join(',')).join(' ');
+const atF=f=>SP[Math.round(f*200)];
+const el=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);(p||sv).appendChild(e);return e;};
+const BRAIN='M60 330 C50 260 100 220 150 225 C180 190 240 200 255 240 C300 245 315 290 300 325 C325 360 300 415 255 415 C240 450 180 460 150 435 C100 455 50 420 60 380 C30 365 35 340 60 330 Z';
+sv.innerHTML=`<defs>
+<filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<marker id="ah" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="context-stroke"/></marker>
+<clipPath id="cav"><rect x="945" y="235" width="170" height="200" rx="40"/></clipPath><clipPath id="zc"><circle cx="500" cy="150" r="108"/></clipPath>
+<linearGradient id="vein" x1="0" x2="1"><stop offset="0" stop-color="#7a1d2b"/><stop offset=".5" stop-color="#c2414f"/><stop offset="1" stop-color="#7a1d2b"/></linearGradient></defs>
+<g id="gSrc">
+ <g id="srcVein"><path d="M1150 0 C1090 110 1110 230 1085 300 C1070 345 1075 380 1090 420 C1115 500 1080 560 1110 600" fill="none" stroke="url(#vein)" stroke-width="56" stroke-linecap="round"/><path d="M1150 0 C1090 110 1110 230 1085 300 C1070 345 1075 380 1090 420 C1115 500 1080 560 1110 600" fill="none" stroke="#ff8a95" stroke-opacity=".45" stroke-width="2"/></g>
+ <g id="srcMus"><ellipse cx="1050" cy="300" rx="44" ry="22" fill="#c4566c" stroke="#ff8fa3" stroke-width="3"/><path d="M1010 300 h80 M1020 292 h60 M1020 308 h60" stroke="#ffd0da" stroke-opacity=".5" stroke-width="2"/></g>
+ <g id="srcNoise"><path d="M1060 270 h22 l30 -28 v116 l-30 -28 h-22 Z" fill="#2a3c46" stroke="#ff5468" stroke-width="3" stroke-linejoin="round"/><path d="M1130 270 q14 30 0 60 M1148 255 q24 45 0 90" fill="none" stroke="#ff5468" stroke-width="4" stroke-linecap="round"/></g>
+ <g id="srcFluid"><path d="M1080 245 C1105 285 1115 305 1115 325 a35 35 0 0 1 -70 0 C1045 305 1055 285 1080 245 Z" fill="#1d6b52" stroke="#5dffa8" stroke-width="3"/></g>
+ <g id="srcMid">
+  <path d="M1200 298 L1118 298 M1200 362 L1118 362" stroke="#cbbca3" stroke-opacity=".5" stroke-width="4"/>
+  <text x="1160" y="285" text-anchor="middle" font-size="16" fill="#9db3bd">قناة الأذن</text>
+  <path d="M985 425 L1080 600" stroke="#6b8794" stroke-width="26" stroke-linecap="round"/><path id="etIn" d="M985 425 L1080 600" stroke="#0e1f28" stroke-width="12" stroke-linecap="round"/>
+  <rect x="945" y="235" width="170" height="200" rx="40" fill="#0e1f28" stroke="#3a5866" stroke-width="3"/>
+  <rect id="fluid" x="945" y="435" width="170" height="0" fill="#e0b84f" opacity=".4" clip-path="url(#cav)"/>
+  <path id="oss" d="M1108 330 L1065 305 L1020 340 L955 362" stroke="#e9dcc5" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  <path id="tm" d="M1115 245 Q1115 330 1115 425" stroke="#f5e6c8" stroke-width="6" fill="none" stroke-linecap="round"/>
+  <g id="etBlock"><circle cx="1032" cy="510" r="21" fill="#2a0d12" stroke="#ff5468" stroke-width="3"/><path d="M1022 500 l20 20 m0 -20 l-20 20" stroke="#ff5468" stroke-width="4" stroke-linecap="round"/></g>
+  <text x="1150" y="455" text-anchor="middle" font-size="18" fill="#f5e6c8">الطبلة</text>
+  <text x="1030" y="225" text-anchor="middle" font-size="18" fill="#9db3bd">الأذن الوسطى</text>
+  <text x="1150" y="508" text-anchor="middle" font-size="16" fill="#f2c94c">قناة استاكيوس</text><text x="1150" y="528" text-anchor="middle" font-size="14" fill="#c9a94a">توصل للحلق</text>
+  <path id="pOut" d="M1198 330 L1125 330" fill="none"/><path id="pEt" d="M1075 592 L990 432" fill="none"/>
+ </g>
+ <g id="ripples"></g>
+ <text id="srcLab" x="1000" y="588" text-anchor="middle" font-size="24" fill="#ffb3bd"></text>
+</g>
+<path id="pIn" d="M1040 330 Q 980 360 938 372" fill="none" stroke="#ffb547" stroke-width="5" stroke-dasharray="3 12" stroke-linecap="round" marker-end="url(#ah)"/>
+<g id="gCoch">
+ <polyline points="${ptsAt(0,1)}" fill="none" stroke="#cbbca3" stroke-opacity=".38" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/>
+ <polyline points="${ptsAt(0,1)}" fill="none" stroke="#2a6c7f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+ <polyline id="dmg" points="" fill="none" stroke="#ff5468" stroke-width="22" stroke-linecap="round" stroke-linejoin="round" filter="url(#glow)"/>
+ <polyline id="wave" points="" fill="none" stroke="#ffb547" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" filter="url(#glow)"/>
+ <text x="${C.x}" y="${C.y+200}" text-anchor="middle" font-size="24" fill="#e9dcc5">القوقعة</text>
+ <g id="fmap" font-family="monospace" font-size="15"></g>
+</g>
+<line id="zLink" x1="0" y1="0" x2="0" y2="0" stroke="#e9f6fb" stroke-opacity=".45" stroke-width="2" stroke-dasharray="6 6"/>
+<circle id="zDot" r="9" fill="none" stroke="#fff" stroke-width="3"/>
+<g id="gZoom">
+ <circle cx="500" cy="150" r="112" fill="#08141c" stroke="#e9f6fb" stroke-opacity=".5" stroke-width="3"/>
+ <g clip-path="url(#zc)" id="zIn"></g>
+ <text x="500" y="295" text-anchor="middle" font-size="20" fill="#cfe3ea">تكبير: الشعيرات</text>
+</g>
+<g id="gNerve">
+ <path id="pN" d="M${C.x} ${C.y} C 700 470, 450 470, 315 365" fill="none" stroke="#f1d08a" stroke-opacity=".35" stroke-width="18" stroke-linecap="round"/>
+ <path d="M${C.x} ${C.y} C 700 470, 450 470, 315 365" fill="none" stroke="#f1d08a" stroke-opacity=".5" stroke-width="3" marker-end="url(#ah)"/>
+ <text x="560" y="480" text-anchor="middle" font-size="22" fill="#f1d08a">العصب السمعي</text>
+ <g id="nBreak"><circle cx="705" cy="402" r="24" fill="#2a0d12" stroke="#ff5468" stroke-width="3"/><path d="M693 390 l24 24 m0 -24 l-24 24" stroke="#ff5468" stroke-width="4" stroke-linecap="round"/><text x="705" y="452" text-anchor="middle" font-size="18" fill="#ff8a95">ما فيه إشارة</text></g>
+ <g id="dots"></g>
+</g>
+<g id="gBrain">
+ <path id="bGlow" d="${BRAIN}" fill="none" stroke="#ffb547" stroke-width="16" opacity="0" filter="url(#glow)"/>
+ <path d="${BRAIN}" fill="#10303c" stroke="#49e3ff" stroke-width="4"/>
+ <path d="M120 280 C150 260 180 290 160 315 M200 260 C230 270 235 300 210 320 M110 360 C140 340 180 370 160 395 M220 350 C250 360 255 390 230 405 M178 240 L178 420" fill="none" stroke="#49e3ff" stroke-opacity=".4" stroke-width="3" stroke-linecap="round"/>
+ <g id="bRings"></g>
+ <text x="178" y="485" text-anchor="middle" font-size="26" fill="#49e3ff">المخ</text>
+ <g id="meter"><text id="mTxt" x="178" y="528" text-anchor="middle" font-size="19" fill="#fff">الحساسية ×1.0</text><rect x="70" y="540" width="216" height="14" rx="7" fill="#0f2530"/><rect id="mBar" x="70" y="540" width="72" height="14" rx="7" fill="#ff5468"/></g>
+ <g id="bub"><rect id="bubR" x="58" y="120" width="240" height="62" rx="20" fill="#fff"/><path d="M170 182 l16 22 l8 -22 Z" fill="#fff"/><text id="bubT" x="178" y="162" text-anchor="middle" font-size="28" font-weight="700" fill="#03131a"></text><text x="178" y="108" text-anchor="middle" font-size="17" fill="#9db3bd">وش يسمع المريض؟</text></g>
+</g>
+<g id="marks"></g>`;
+
+{const fm=$('fmap');[[.02,'8 kHz',[-6,50]],[.2,'4 kHz',[-58,-8]],[.48,'1 kHz',[40,24]],[.86,'250 Hz',[-62,-28]]].forEach(([f,t,o])=>{const p=atF(f);
+ el('circle',{cx:p[0],cy:p[1],r:4,fill:'#e9f6fb'},fm);const x=el('text',{x:p[0]+o[0],y:p[1]+o[1],fill:'#cfe3ea','text-anchor':'middle',direction:'ltr'},fm);x.textContent=t;});
+ const n=el('text',{x:C.x,y:C.y+232,'text-anchor':'middle','font-size':15,fill:'#9db3bd',direction:'rtl'},fm);n.textContent='المدخل للأصوات الحادة، والقمة للثقيلة';}
+/* zoom: hair cells */
+const zIn=$('zIn');
+zIn.innerHTML=`<rect x="380" y="200" width="240" height="70" fill="#0d222c"/><rect x="380" y="92" width="240" height="8" fill="#1c3a46"/>
+<g id="cI"><rect x="420" y="150" width="30" height="62" rx="15" fill="#2f8fa8" stroke="#49e3ff" stroke-width="2"/></g>
+${[0,1,2].map(i=>`<rect class="ohc" x="${490+i*40}" y="144" width="22" height="68" rx="11" fill="#5b4bb8" stroke="#b69cff" stroke-width="2"/>`).join('')}
+${[[435,150],[501,144],[541,144],[581,144]].map((p,i)=>`<g class="cil" data-i="${i}" transform="translate(${p[0]} ${p[1]})"><g><line x1="-8" y1="0" x2="-8" y2="-12" stroke="#d8eef5" stroke-width="4" stroke-linecap="round"/><line x1="0" y1="0" x2="0" y2="-20" stroke="#d8eef5" stroke-width="4" stroke-linecap="round"/><line x1="8" y1="0" x2="8" y2="-28" stroke="#d8eef5" stroke-width="4" stroke-linecap="round"/><circle class="gl" cx="8" cy="-34" r="6" fill="#5dffa8" opacity="0"/></g></g>`).join('')}
+<g id="xs">${[0,1,2].map(i=>`<path d="M${490+i*40-2} 105 l26 26 m0 -26 l-26 26" stroke="#ff5468" stroke-width="5" stroke-linecap="round"/>`).join('')}</g>
+<text x="440" y="222" text-anchor="middle" font-size="15" fill="#49e3ff" font-family="Arial,Helvetica,sans-serif" font-weight="700">IHC</text>
+<text x="541" y="222" text-anchor="middle" font-size="15" fill="#b69cff" font-family="Arial,Helvetica,sans-serif" font-weight="700">OHC</text>`;
+
+/* ripples, dots, rings */
+const rip=[0,1,2].map(()=>el('circle',{cx:1085,cy:330,r:40,fill:'none','stroke-width':4},$('ripples')));
+const inDots=[...Array(6)].map(()=>el('circle',{r:7,fill:'#ffb547'},$('gSrc').parentNode));
+const oDots=[...Array(5)].map(()=>el('circle',{r:7,fill:'#f2c94c',opacity:0},$('srcMid')));
+const nDots=[...Array(26)].map(()=>el('circle',{r:7,fill:'#49e3ff',opacity:0},$('dots')));
+const rings=[0,1,2].map(()=>el('circle',{cx:178,cy:330,r:130,fill:'none','stroke-width':4},$('bRings')));
+const pN=$('pN'),pIn=$('pIn'),LN=pN.getTotalLength(),LI=pIn.getTotalLength();
+let parts=[];
+
+/* markers */
+const MK={et:[[1035,465],[1162,205],[880,140],[330,205]],pat:[[1035,465],[1162,205],[640,60],[330,205]],pul:[[1010,215],[850,115],[640,60],[330,205]],ph:[[640,60],[770,420],[330,520],[330,205]]};
+const markEls=[0,1,2,3].map(i=>{const g=el('g',{},$('marks'));const c=el('circle',{r:26,'stroke-width':3},g);const t=el('text',{'text-anchor':'middle',y:10,'font-size':28,'font-weight':800},g);t.textContent=AR(i+1);return {g,c,t};});
+
+const FOCUS={et:[['gSrc'],['gSrc'],['gSrc','gCoch'],['gNerve','gBrain']],pat:[['gSrc'],['gSrc'],['gCoch','gZoom'],['gNerve','gBrain']],pul:[['gSrc'],['gSrc','gCoch'],['gZoom'],['gNerve','gBrain']],ph:[['gSrc','gCoch','gZoom'],['gCoch','gNerve'],['gBrain'],['gNerve','gBrain']]};
+
+/* ---------- UI ---------- */
+const mkey=()=>S.mode==='et'&&S.kind==='pat'?'pat':S.mode;
+function acc(){return S.mode==='pul'?KINDS[S.kind].c:KINDS[S.kind].c}
+function render(){
+ const st=steps()[S.step],a=acc();
+ document.documentElement.style.setProperty('--acc',a);
+ $('num').textContent=AR(S.step+1);$('say').textContent=st[1];$('mean').innerHTML=st[2];
+ $('chips').innerHTML=st[3].map(c=>`<span class="chip">${c}</span>`).join('');
+ $('pills').innerHTML=steps().map((s,i)=>`<button class="pill ${i===S.step?'on':''} ${i<S.step?'done':''}" data-i="${i}"><b>${AR(i+1)}</b><span>${s[0]}</span><i id="${i===S.step?'prog':''}"></i></button>`).join('');
+ $('tPul').setAttribute('aria-pressed',S.mode==='pul');$('tPh').setAttribute('aria-pressed',S.mode==='ph');$('tEt').setAttribute('aria-pressed',S.mode==='et');$('srcMid').style.display=S.mode==='et'?'':'none';$('etBlock').style.display=S.mode==='et'&&S.kind!=='pat'?'':'none';
+ document.querySelectorAll('.snd').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===S.kind));
+ const k=S.kind;
+ $('srcVein').style.display=S.mode==='pul'&&k!=='click'?'':'none';
+ $('srcMus').style.display=k==='click'&&S.mode==='pul'?'':'none';
+ $('srcNoise').style.display=S.mode==='ph'&&k!=='roar'?'':'none';
+ $('srcFluid').style.display=S.mode==='ph'&&k==='roar'?'':'none';
+ $('srcLab').textContent=S.mode==='et'?'':S.mode==='pul'?(k==='click'?'عضلة في الأذن الوسطى':'وريد جنب الأذن'):(k==='roar'?'سوائل الأذن الداخلية':'إزعاج قوي · العمر');
+ $('srcLab').setAttribute('fill',S.mode==='pul'?'#ffb3bd':'#ff8a95');
+ $('bubT').textContent=KINDS[k].w;$('sndInfo').innerHTML='<b>'+KINDS[k].n+':</b> '+KINDS[k].d;drawAG();
+ const f=FOCUS[mkey()][S.step];['gSrc','gCoch','gZoom','gNerve','gBrain'].forEach(id=>{$(id).style.opacity=f.includes(id)?1:.42;$(id).style.transition='opacity .5s'});
+ if(S.mode==='ph'){const r=KINDS[k].r;$('dmg').setAttribute('points',ptsAt(r[0],r[1]));}
+ $('play').textContent=S.auto?'إيقاف التشغيل التلقائي':'تشغيل تلقائي';
+}
+function go(i){const n=steps().length;
+ if(i>=n){if(S.auto){setMode({ph:'et',et:'pul',pul:'ph'}[S.mode]);return;}i=n-1;}
+ if(i<0)i=0;S.step=i;S.stepT=performance.now();render();}
+function setMode(m,k){S.mode=m;S.kind=k||({pul:'pulse',ph:'ring',et:'etd'}[m]);S.step=0;S.stepT=performance.now();S.gain=1;parts=[];render();}
+$('tPul').onclick=()=>{setMode('pul');};$('tPh').onclick=()=>{setMode('ph');};$('tEt').onclick=()=>{setMode('et');};
+$('next').onclick=()=>go(S.step+1>3?0:S.step+1);$('prev').onclick=()=>go(S.step-1);
+$('play').onclick=()=>{S.auto=!S.auto;S.stepT=performance.now();render();};
+$('fs').onclick=()=>{const e=$('show');if(document.fullscreenElement)document.exitFullscreen();else if(e.requestFullscreen)e.requestFullscreen();};
+let STEP=STEP_MS;$('spd').onclick=()=>{STEP=STEP===STEP_MS?10500:STEP_MS;$('spd').textContent='السرعة: '+(STEP===STEP_MS?'عادي':'بطيء');};
+addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('input,textarea'))return;if(e.key==='ArrowLeft'){go(S.step+1>3?0:S.step+1);e.preventDefault();}else if(e.key==='ArrowRight'){go(S.step-1);e.preventDefault();}else if(e.key===' '&&e.target===document.body){S.auto=!S.auto;S.stepT=performance.now();render();e.preventDefault();}});
+$('pills').onclick=e=>{const b=e.target.closest('.pill');if(b)go(+b.dataset.i);};
+
+/* sound cards */
+const order=['ring','hiss','buzz','roar','pulse','click','etd','pat'];
+$('snds').innerHTML=order.map(k=>{const K=KINDS[k];return `<button class="snd" data-k="${k}" style="--c:${K.c}"><div class="t"><strong>${K.n}</strong><em>${K.tag}</em></div><svg viewBox="0 0 300 34" preserveAspectRatio="none"><path data-w="${k}" fill="none" stroke="${K.c}" stroke-width="2"/></svg><span>${K.d}</span></button>`}).join('');
+$('snds').onclick=e=>{const b=e.target.closest('.snd');if(!b)return;const k=b.dataset.k;setMode(k==='pulse'||k==='click'?'pul':(k==='etd'||k==='pat')?'et':'ph',k);playS(k);
+ $('sv').scrollIntoView({behavior:reduce?'auto':'smooth',block:'center'});};
+function wavePath(k,t){let d='';for(let x=0;x<=300;x+=3){let y;const u=x/300;
+ if(k==='ring')y=Math.sin(u*90+t*30)*.8;else if(k==='hiss')y=(Math.sin(u*400+t*50)*Math.sin(u*137+t*17)+Math.sin(u*251-t*40)*.5)*.7;
+ else if(k==='buzz')y=((u*40+t*8)%1)*2-1;else if(k==='roar')y=Math.sin(u*9+t*3)*.6+Math.sin(u*23-t*2)*.3;
+ else if(k==='pulse'){const ph=(u*3+t*1.2)%1;y=Math.exp(-(((ph-.2)/.06)**2))-.6*Math.exp(-(((ph-.42)/.06)**2));}
+ else if(k==='etd')y=Math.sin(u*12+t*2)*.35+Math.sin(u*31-t*3)*.12;
+ else if(k==='pat'){const e=.5+.5*Math.sin(u*6.28*1.5-t*1.6);y=(Math.sin(u*300+t*40)*Math.sin(u*97+t*13))*e;}
+ else{const ph=(u*5+t)%1;y=(ph<.04?Math.sin(ph*300):0)+(Math.abs(ph-.55)<.03?-Math.sin(ph*300):0);}
+ d+=(x?'L':'M')+x+' '+(17-y*13).toFixed(1);}return d;}
+
+/* ---------- animation ---------- */
+const beatEnv=t=>{const per=60/S.bpm,ph=(t%per)/per;return Math.exp(-(((ph-.14)/.07)**2))+.6*Math.exp(-(((ph-.38)/.07)**2));};
+const CLK=[.2,.55,1.3,1.42,2.1,2.7];const clickEnv=t=>{const u=t%3;let e=0;for(const c of CLK)e+=Math.exp(-(((u-c)/.035)**2));return Math.min(1,e);};
+let last=performance.now(),spawnAcc=0,lastBeat=-1;
+function frame(now){
+ const t=now/1000,dt=Math.min(.05,(now-last)/1000);last=now;
+ const st=S.step,pul=S.mode==='pul',clk=pul&&S.kind==='click',phm=S.mode==='ph',et=S.mode==='et',pat=et&&S.kind==='pat',etd=et&&!pat,br=.5+.5*Math.sin(t*Math.PI/2);
+ const env=reduce?.6:(clk?clickEnv(t):pat?br:beatEnv(t));
+ const a=acc();
+ // step progress / autoplay
+ const pr=$('prog');const el_=(now-S.stepT)/STEP;if(pr)pr.style.width=(S.auto?Math.min(1,el_)*100:0)+'%';
+ if(S.auto&&el_>=1)go(S.step+1);
+ // markers
+ MK[mkey()].forEach((p,i)=>{const m=markEls[i],on=i===st,done=i<st;
+  const s=on?1+.12*Math.sin(t*5):1;m.g.setAttribute('transform',`translate(${p[0]} ${p[1]}) scale(${s})`);
+  m.c.setAttribute('fill',on?a:done?'#13303d':'#0a141b');m.c.setAttribute('stroke',on?'#fff':done?a:'#2b4a58');
+  m.t.setAttribute('fill',on?'#03131a':done?'#fff':'#4d6874');});
+ // ripples at source
+ const srcOn=pul||st===0;
+ rip.forEach((r,i)=>{const u=((t*(pul?S.bpm/60:.8))+i/3)%1;r.setAttribute('r',36+u*90);r.setAttribute('stroke',pul?(clk?'#ff8fa3':'#ffb547'):'#ff5468');r.setAttribute('opacity',srcOn&&!et&&!(S.mode==='ph'&&S.kind==='roar')?(1-u)*.8:0);});
+ // source -> cochlea arrow + dots
+ const inOn=(pul&&st>=1)||(phm&&st===0)||(et&&st>=2);const kc=KINDS[S.kind].c;
+ pIn.style.opacity=inOn?(etd?.4:1):.15;pIn.setAttribute('stroke',et?kc:pul?(clk?'#ff8fa3':'#ffb547'):'#ff5468');
+ inDots.forEach((d,i)=>{const u=(t*.9+i/6)%1,p=pIn.getPointAtLength(u*LI);d.setAttribute('cx',p.x);d.setAttribute('cy',p.y);d.setAttribute('fill',et?kc:pul?(clk?'#ff8fa3':'#ffb547'):'#ff5468');d.setAttribute('r',etd?4:7);d.setAttribute('opacity',inOn?Math.sin(u*Math.PI)*(etd?.45:pat?.4+.6*br:1):0);});
+ if(et){const bx=etd&&st>=1?1087:pat&&st>=1?1115+9*Math.sin(t*Math.PI/2):1115;$('tm').setAttribute('d',`M1115 245 Q${bx.toFixed(1)} 330 1115 425`);
+  const fh=etd&&st>=1?Math.min(70,(st>1?70:(now-S.stepT)/1000*40)):0;$('fluid').setAttribute('y',435-fh);$('fluid').setAttribute('height',fh);
+  $('etIn').setAttribute('stroke',pat?'#1f5a4a':'#0e1f28');$('etIn').setAttribute('stroke-width',pat?18:12);
+  const useP=pat?(st>=1?$('pEt'):null):(st>=2?$('pOut'):null);
+  oDots.forEach((d,i)=>{if(!useP){d.setAttribute('opacity',0);return;}const u=(t*.8+i/5)%1,L=useP.getTotalLength(),p=useP.getPointAtLength(u*L);d.setAttribute('cx',p.x);d.setAttribute('cy',p.y);d.setAttribute('fill',kc);d.setAttribute('opacity',Math.sin(u*Math.PI)*(pat?.3+.7*br:1));});}
+ // travelling wave
+ if((pul&&st>=1)||(pat&&st>=2)){const pk=clk?.35:.8,per=clk?1:pat?4:60/S.bpm,ph=clk?Math.min(1,(t%3)%1*2):((t%per)/per);const e=Math.min(pk,Math.max(0,(ph-.05)/.7*pk)),s=Math.max(0,e-.2);
+  $('wave').setAttribute('points',e>0.01?ptsAt(s,e):'');$('wave').setAttribute('stroke',pat?kc:clk?'#ff8fa3':'#ffb547');$('wave').style.opacity=.4+.6*env;}
+ else $('wave').setAttribute('points','');
+ // damage
+ $('dmg').style.display=phm?'':'none';$('dmg').style.opacity=.55+.45*Math.sin(t*4)**2;
+ // zoom link
+ const zf=et?.6:pul?(clk?.3:.78):(KINDS[S.kind].r[0]+KINDS[S.kind].r[1])/2,zp=atF(zf);
+ $('zLink').setAttribute('x1',zp[0]);$('zLink').setAttribute('y1',zp[1]);
+ const dx=zp[0]-500,dy=zp[1]-150,dl=Math.hypot(dx,dy);$('zLink').setAttribute('x2',500+dx/dl*112);$('zLink').setAttribute('y2',150+dy/dl*112);
+ $('zDot').setAttribute('cx',zp[0]);$('zDot').setAttribute('cy',zp[1]);
+ // hair cells
+ const moving=(pul||pat)&&st>=2,dead=phm;
+ document.querySelectorAll('.cil').forEach((g,i)=>{let ang=0;
+  if(moving)ang=env*22*Math.sin(t*14+i*.4);else if(dead&&i>0)ang=[0,38,-44,30][i];else ang=1.5*Math.sin(t*2+i);
+  g.firstElementChild.setAttribute('transform',`rotate(${ang.toFixed(1)})`);
+  g.querySelectorAll('line').forEach(l=>l.setAttribute('stroke',dead&&i>0?'#6b7c84':'#d8eef5'));
+  g.querySelector('.gl').setAttribute('opacity',moving&&ang>4?Math.min(1,ang/16):0);});
+ document.querySelectorAll('.ohc').forEach(o=>{o.setAttribute('fill',dead?'#3b4a52':'#5b4bb8');o.setAttribute('stroke',dead?'#5b6b72':'#b69cff');});
+ $('xs').style.display=dead?'':'none';
+ // nerve
+ $('nBreak').style.display=phm&&(st===1||st===2)?'':'none';
+ const fire=pul?st>=3:st>=3;
+ if(fire){
+  if(pul){const beat=clk?Math.floor(t*6):Math.floor(t/(60/S.bpm));const trig=clk?clickEnv(t)>.6:beatEnv(t)>.8;
+   if(trig&&beat!==lastBeat){lastBeat=beat;for(let i=0;i<4;i++)parts.push({s:-i*.06,v:.9,c:clk?'#ff8fa3':'#ffb547'});}}
+  else if(et){spawnAcc+=dt*(pat?2+4*br:1.5);while(spawnAcc>1){spawnAcc--;parts.push({s:0,v:.8,c:kc});}}
+  else{spawnAcc+=dt*(4*S.gain);while(spawnAcc>1){spawnAcc--;parts.push({s:.12+Math.random()*.15,v:.7+Math.random()*.4,c:KINDS[S.kind].c});}}
+ }
+ parts.forEach(p=>p.s+=p.v*dt*.75);parts=parts.filter(p=>p.s<1);if(parts.length>26)parts=parts.slice(-26);
+ nDots.forEach((d,i)=>{const p=parts[i];if(!p||p.s<0){d.setAttribute('opacity',0);return;}const q=pN.getPointAtLength(p.s*LN);d.setAttribute('cx',q.x);d.setAttribute('cy',q.y);d.setAttribute('fill',p.c);d.setAttribute('opacity',Math.min(1,(1-p.s)*4));});
+ // gain meter
+ const gT=phm&&st>=2?2.6:1;S.gain+=(gT-S.gain)*Math.min(1,dt*1.2);
+ $('meter').style.display=phm?'':'none';$('mBar').setAttribute('width',(216*S.gain/3).toFixed(1));$('mTxt').textContent='الحساسية ×'+S.gain.toFixed(1);
+ // brain
+ const hears=st>=3;
+ $('bub').style.opacity=hears?1:0;$('bub').style.transition='opacity .4s';
+ $('bGlow').setAttribute('opacity',hears&&(pul||pat)?env*.9:0);$('bGlow').setAttribute('stroke',pat?kc:clk?'#ff8fa3':'#ffb547');
+ rings.forEach((r,i)=>{const u=(t*.7+i/3)%1;r.setAttribute('r',130+u*60);r.setAttribute('stroke',KINDS[S.kind].c);r.setAttribute('opacity',hears&&(phm||etd)?(1-u)*.7:0);});
+ // card waves
+ document.querySelectorAll('[data-w]').forEach(p=>p.setAttribute('d',wavePath(p.dataset.w,reduce?0:t)));
+ requestAnimationFrame(frame);
+}
+
+/* ---------- sound ---------- */
+let AC=null,cur=null;
+function noiseBuf(){const n=AC.sampleRate*2,b=AC.createBuffer(1,n,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;return b;}
+function stopS(){if(cur){try{cur.g.gain.setTargetAtTime(0,AC.currentTime,.05);const c=cur;setTimeout(()=>c.nodes.forEach(n=>{try{n.stop()}catch(e){}}),300);}catch(e){}cur=null;}}
+function playS(k){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume();}catch(e){return;}stopS();
+ const now=AC.currentTime,g=AC.createGain();g.gain.value=0;g.connect(AC.destination);const nodes=[];
+ const noise=()=>{const s=AC.createBufferSource();s.buffer=noiseBuf();s.loop=true;nodes.push(s);return s;};
+ let vol=.05;
+ if(k==='ring'){const o=AC.createOscillator();o.frequency.value=6000;o.connect(g);nodes.push(o);vol=.02;}
+ else if(k==='hiss'){const s=noise(),f=AC.createBiquadFilter();f.type='bandpass';f.frequency.value=6500;f.Q.value=.8;s.connect(f).connect(g);vol=.12;}
+ else if(k==='buzz'){const o=AC.createOscillator();o.type='sawtooth';o.frequency.value=150;const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=1800;o.connect(f).connect(g);nodes.push(o);vol=.025;}
+ else if(k==='roar'){const s=noise(),f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=420;const lg=AC.createGain();lg.gain.value=.7;const l=AC.createOscillator();l.frequency.value=.25;const la=AC.createGain();la.gain.value=.3;l.connect(la).connect(lg.gain);s.connect(f).connect(lg).connect(g);nodes.push(l);vol=.3;}
+ else if(k==='pulse'){const s=noise(),f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=600;const e=AC.createGain();e.gain.value=0;s.connect(f).connect(e).connect(g);const per=60/S.bpm;for(let i=0;i<14;i++){const b=now+.1+i*per;e.gain.setValueAtTime(0,b);e.gain.linearRampToValueAtTime(1,b+.08);e.gain.linearRampToValueAtTime(.15,b+.25);e.gain.linearRampToValueAtTime(.6,b+.33);e.gain.linearRampToValueAtTime(0,b+.55);}vol=.35;}
+ else if(k==='etd'){const s=noise(),f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=260;s.connect(f).connect(g);vol=.22;}
+ else if(k==='pat'){const s=noise(),f=AC.createBiquadFilter();f.type='bandpass';f.frequency.value=700;f.Q.value=.7;const e=AC.createGain();e.gain.value=0;s.connect(f).connect(e).connect(g);for(let i=0;i<2;i++){const b=now+.1+i*4;e.gain.setValueAtTime(0,b);e.gain.linearRampToValueAtTime(1,b+1.4);e.gain.linearRampToValueAtTime(.1,b+2);e.gain.linearRampToValueAtTime(.7,b+2.8);e.gain.linearRampToValueAtTime(0,b+3.9);}vol=.25;}
+ else if(k==='click'){const s=noise(),f=AC.createBiquadFilter();f.type='bandpass';f.frequency.value=2500;const e=AC.createGain();e.gain.value=0;s.connect(f).connect(e).connect(g);let tt=now+.1;for(let i=0;i<30;i++){tt+=.12+Math.random()*.35;e.gain.setValueAtTime(1,tt);e.gain.exponentialRampToValueAtTime(.001,tt+.03);e.gain.setValueAtTime(0,tt+.031);}vol=.25;}
+ g.gain.linearRampToValueAtTime(vol,now+.2);g.gain.setValueAtTime(vol,now+5.5);g.gain.linearRampToValueAtTime(0,now+6);
+ nodes.forEach(n=>n.start(now));cur={g,nodes};setTimeout(()=>{if(cur&&cur.g===g)cur=null;},6200);}
+
+S.stepT=performance.now();render();requestAnimationFrame(frame);
+</script>
+</body>
+</html>
